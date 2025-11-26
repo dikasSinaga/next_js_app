@@ -23,7 +23,7 @@ export async function PUT( // UPDATE DATA DI DB
   const body = await req.json();
 
   const updatedUser = await prisma.user.update({
-    where: { id: parseInt(id) },
+    where: { id: Number(id) },
     data: {
       name: body.name,
       email: body.email
@@ -41,9 +41,14 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
-  const deletedUser = await prisma.user.delete({
-    where: {id: parseInt(id)}
-  })
+  try {
+    const deletedUser = await prisma.user.delete({
+      where: {id: parseInt(id)}
+    })
+    return Response.json({ message: "User deleted successfully", deleted: deletedUser },);
+    
+  } catch (error: any) {
+    return Response.json({error: error.message}, {status: 500})
+  }
 
-  return Response.json({ message: "User deleted successfully", deleted: deletedUser },);
 }
