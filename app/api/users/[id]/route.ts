@@ -47,8 +47,11 @@ export async function DELETE(
     })
     return Response.json({ message: "User deleted successfully", deleted: deletedUser },);
     
-  } catch (error: any) {
-    return Response.json({error: error.message}, {status: 500})
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      return Response.json({ error: error.message }, { status: 500 });
+    }
+    return Response.json({ error: "Unexpected server error" }, { status: 500 });
   }
 
 }
