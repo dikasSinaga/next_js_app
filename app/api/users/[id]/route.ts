@@ -1,18 +1,13 @@
-const users = [
-  { id: "1", name: "John DOe", email: "john@mail.com" },
-  { id: "2", name: "Sarah DOe", email: "sarah@mail.com" },
-  { id: "3456", name: "sinaga", email: "naga@mail.com" },
-  { id: "7890", name: "dika", email: "dika@mail.com" },
-]
+import { prisma } from '../../../../lib/prisma';
 
-export async function GET(
+export async function GET( // GET BY ID
   req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-
-  const user = users.find(u => u.id === id);
-
+  const user = await prisma.user.findUnique({
+    where: { id: parseInt(id) }
+  })
   if (!user) {
     return Response.json({ error: "User not found!" }, { status: 404 })
   }
@@ -20,21 +15,25 @@ export async function GET(
   return Response.json(user);
 }
 
-
-export async function PUT(
+export async function PUT( // UPDATE DATA DI DB
   req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
   const body = await req.json();
 
-  const index = users.findIndex(u => u.id === id);
-  console.log({ index });
-  if (index == -1) {
+  const updatedUser = await prisma.user.update({
+    where: { id: parseInt(id) },
+    data: {
+      name: body.name,
+      email: body.email
+    }
+  });
+
+  if (!updatedUser) {
     return Response.json({ error: "User not found!" }, { status: 404 })
   }
-  users[index] = { id, ...body };
-  return Response.json(users[index]);
+  return Response.json(updatedUser);
 }
 
 export async function DELETE(
@@ -42,14 +41,9 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
-  const index = users.findIndex(u => u.id === id);
+  const deletedUser = await prisma.user.delete({
+    where: {id: parseInt(id)}
+  })
 
-  if (index === -1) {
-    return Response.json({ error: "User not found" }, { status: 404 })
-  }
-
-  const deleted = users[index];
-  users.splice(index, 1);
-
-  return Response.json({ message: "User deleted successfully", deleted: deleted },);
+  return Response.json({ message: "User deleted successfully", deleted: deletedUser },);
 }
