@@ -15,10 +15,46 @@ hash password
 refresh token (kalau JWT)
 protect API routes
 protect pages/layout (user harus login untuk akses)
-role-based access (admin, user)
+| Fitur                          | Status |
+| ------------------------------ | ------ |
+| Register                       | ✔      |
+| Login                          | ✔      |
+| Set-Cookie token               | ✔      |
+| Protect halaman via middleware | ✔      |
+| Redirect login → dashboard     | ✔      |
+| Logout hapus cookie            | ✔      |
+| Dashboard UI + logout          | ✔      |
 
-⚡ Target kamu: bikin halaman login → redirect ke dashboard setelah sukses.
+or
 
+| Fitur                          | Status |
+| ------------------------------ | ------ |
+| Register                       | ✔      |
+| Login                          | ✔      |
+| Set-Cookie token               | ✔      |
+| Protect halaman via middleware | ✔      |
+| Redirect login → dashboard     | ✔      |
+| Logout hapus cookie            | ✔      |
+| Dashboard UI + logout          | ✔      |
+
+DONE
+====
+latihan Next
+| Level    | Fitur                      | Keterangan              |
+| -------- | -------------------------- | ----------------------- |
+| Easy     | Ambil data user dari token | GET `/api/me`           |
+| Medium   | Role-based (admin/user)    | proteksi menu tertentu  |
+| Medium   | Authorization API          | rest API hanya admin    |
+| Advanced | Refresh Token              | biar tidak auto expired |
+| Advanced | UI Dashboard               | tabel, chart, dll       |
+
+OR
+Kalau mau next upgrade, kita bisa tambah role-based access (misal admin & user) supaya:
+/dashboard/admin khusus admin
+/dashboard/user khusus user
+
+
+=========
 ⚛ 2. State Management (Client)
 Pilih salah satu:
 Zustand (paling ringan & enak untuk NextJS)
