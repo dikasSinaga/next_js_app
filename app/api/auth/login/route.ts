@@ -1,6 +1,7 @@
 import { prisma } from '../../../../lib/prisma';
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { NextResponse } from 'next/server';
 
 export async function POST(req: Request) {
   // {email, password} = body
@@ -12,12 +13,12 @@ export async function POST(req: Request) {
     });
 
     if (!user) {
-      return Response.json({ message: "Invalid email or password!" }, { status: 401 })
+      return Response.json({ message: "User not found!" }, { status: 404 })
     }
 
     const passwordMatched = await bcrypt.compare(body.password, user.password);
     if (!passwordMatched) {
-      return Response.json({ message: "Invalid email or password!" }, { status: 401 })
+      return Response.json({ message: "Invalid credentials!" }, { status: 401 })
     }
 
     // JWT Token
@@ -27,18 +28,20 @@ export async function POST(req: Request) {
       { expiresIn: "1d" }
     )
 
-    // Simpan toke ke HttpOnly Cookie
-    return new Response(
-      JSON.stringify({ message: "Login Success", token }),
-      {
-        status: 200,
-        headers: {
-          "Set-Cookie": `token=${token}; HttpOnly; Path=/; Max-Age=86400`,
-          "Content-Type": "application/json"
-        }
-      }
-    )
+    const response = NextResponse.json({
+      message: "Login Success"
+    });
+
+    response.cookies.set("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 24, // 1 day
+      path: "/"
+    })
+
+    return response;
   } catch (error) {
+    console.log(error);
 
   }
 }
