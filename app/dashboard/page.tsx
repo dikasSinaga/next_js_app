@@ -1,3 +1,4 @@
+http://localhost:3000/dashboard
 "use client"
 
 export default function DashboardPage() {
@@ -14,3 +15,4 @@ export default function DashboardPage() {
     </main>
   )
 }
+

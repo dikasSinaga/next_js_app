@@ -38,6 +38,13 @@ or
 | Dashboard UI + logout          | ✔      |
 
 DONE
+
+===
+tailwind
+npm install -D tailwindcss postcss autoprefixer
+  npm audit fix --force
+npx tailwindcss init -p
+    
 ====
 latihan Next
 | Level    | Fitur                      | Keterangan              |
