@@ -1,5 +1,4 @@
-http://localhost:3000/dashboard
-"use client"
+"use client";
 
 export default function DashboardPage() {
 
