@@ -41,3 +41,12 @@ yarn-error.log*
 next-env.d.ts
 
 /app/generated/prisma
+
+.next
+.env
+.env.local
+.env.production
+dist
+build
+coverage
+.DS_Store
