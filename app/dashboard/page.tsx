@@ -1,12 +1,13 @@
 'use client'
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import { useState, useEffect } from 'react';
+import LogoutButton from './logoutButton';
 
 async function getUsers() {
   const res = await fetch("http://localhost:3000/api/users", { cache: "no-store" })
   return res.json();
 }
-
 
 
 export default function DashboardPage() {
@@ -59,7 +60,7 @@ export default function DashboardPage() {
           </thead>
 
           <tbody>
-            {users.map((u: any) => (
+            {users.length > 0 && users.map((u: any) => (
               <tr key={u.id} className="border-b border-gray-800">
                 <td className="py-2">{u.id}</td>
                 <td className="py-2">{u.name}</td>
@@ -108,6 +109,7 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
+      <LogoutButton />
     </main>
   );
 }
