@@ -43,11 +43,10 @@ export async function PUT(
       { message: "Invalid user id" },
       { status: 404 }
     )
-  }
+  }//
 
   const body = await req.json();
   const { name, email } = body;
-  console.log({ name, email });
 
   if (!name || !email) {
     return Response.json(
@@ -56,11 +55,11 @@ export async function PUT(
     )
   }
 
-  const existingUser = await prisma.user.findUnique({
+  const existingUser = await prisma.user.findUnique({//
     where: { id: userId }
   })
 
-  if (!existingUser) {
+  if (!existingUser) {//
     return Response.json(
       { message: "User not found!" },
       { status: 404 }
@@ -85,4 +84,35 @@ export async function PUT(
     message: "User updated successfilly.",
     user: updatedUser
   })
-} 
+}
+
+export async function DELETE(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  const userId = Number(id);
+
+  if (isNaN(userId)) {
+    return Response.json(
+      { message: 'Invalid user id' },
+      { status: 400 })
+  }
+
+  const existingUser = await prisma.user.findUnique({ where: { id: userId } });
+  if (!existingUser) {
+    return Response.json(
+      { message: 'User not found!' },
+      { status: 400 }
+    )
+  }
+
+  await prisma.user.delete({
+    where: { id: userId }
+  });
+
+  return Response.json(
+    { message: 'User deleted successfully' },
+    { status: 200 }
+  )
+}

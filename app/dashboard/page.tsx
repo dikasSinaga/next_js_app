@@ -1,12 +1,40 @@
+'use client'
 import Link from 'next/link';
+import { useState, useEffect } from 'react';
 
 async function getUsers() {
   const res = await fetch("http://localhost:3000/api/users", { cache: "no-store" })
   return res.json();
 }
 
-export default async function DashboardPage() {
-  const users = await getUsers();
+
+
+export default function DashboardPage() {
+  const [users, setUsers] = useState<any[]>([]);
+  const [showAlert, setShowAlert] = useState<boolean>(false);
+  const [id, setId] = useState<number>(0);
+
+  async function deleteUserById(id: number) {
+    const res = await fetch(`http://localhost:3000/api/users/${id}`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': "application/json" }
+    });
+
+    if (res.status == 200) {
+      alert("User deleted successfully!")
+      setUsers(prev => prev.filter(u => u.id !== id));
+    }
+
+  }
+
+  const handleDelete = () => {
+    deleteUserById(id);
+    setShowAlert(false);
+  };
+
+  useEffect(() => {
+    getUsers().then(setUsers)
+  }, []);
 
   return (
     <main style={{ padding: 40 }}>
@@ -47,11 +75,39 @@ export default async function DashboardPage() {
                   >✏️
                   </Link>
                 </td>
+                <td className="text-center">
+                  <button className="text-red-500 hover:text-red-700"
+                    onClick={() => {
+                      setShowAlert(true)
+                      setId(u.id)
+                    }}
+                  >
+                    🗑️
+                  </button>
+                </td>
               </tr>
             ))}
+
           </tbody>
         </table>
       </div>
+      {showAlert && (
+        <div className='fixed inset-0 bg-black/40 flex items-center justify-center'>
+          <div className='bg-white p-6 rounded shadow w-80'>
+            <p className='mb-4 font-semibold text-black'>
+              Are you sure want to delete this user?
+            </p>
+            <div className='flex justify-end gap-2'>
+              <button onClick={() => setShowAlert(false)} className='px-3 py-1 border rounded text-black'>
+                Cancel
+              </button>
+              <button onClick={handleDelete} className='px-3 py-1 bg-red-500 text-white rounded'>
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
