@@ -10,9 +10,8 @@ export async function POST(req: Request) {
   const body = await req.json();
   const hashedPassword = await bcrypt.hash(body.password, 10);
   console.log(hashedPassword);
-  
-  const newUser = await prisma.user.create({ 
-    // cek prisma = db user -> npx prisma generate --> untuk update db
+
+  const newUser = await prisma.user.create({
     data: {
       name: body.name,
       email: body.email,

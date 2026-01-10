@@ -29,25 +29,38 @@ export default function UserForm({
       let url = '/api/users';
       let method: "POST" | "PUT" = 'POST';
 
+      const payload: any = {
+        name,
+        email,
+      }
+
       if (mode == 'edit' && initialValues?.id) {
         url = `/api/users/${initialValues.id}`;
         method = 'PUT';
+      } else {
+        payload.password = password;
       }
 
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify(payload),
       })
-      const data = await res.json();
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.message || "Failed to save user!");
+      }
+
       if (onSuccess) onSuccess();
     } catch (e) {
       console.log(`Error Create User, ${e}`);
+      alert(e.message);
     } finally {
       setLoading(false)
     }
   }
-  
+
   return (
     <div className="space-y-4">
       <Input
