@@ -1,15 +1,18 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "../../../lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
 
 export async function GET() {
-  const users = await prisma.user.findMany();
-  return Response.json(users);
+  const user = await getCurrentUser();
+  if (!user) {
+    return Response.json({ message: "Unauthorized" }, { status: 401 });
+  }
+  return Response.json(await prisma.user.findMany());
 }
 
 export async function POST(req: Request) {
   const body = await req.json();
   const hashedPassword = await bcrypt.hash(body.password, 10);
-  console.log(hashedPassword);
 
   const newUser = await prisma.user.create({
     data: {

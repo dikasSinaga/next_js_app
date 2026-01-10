@@ -1,22 +1,14 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { jwtVerify } from 'jose'
 
-export async function middleware(req: NextRequest) {
-  const token = req.cookies.get("token")?.value;
-  if (!token) {
-    return NextResponse.redirect(new URL("/login", req.url))
-  }
-
-  try {
-    await jwtVerify(token, new TextEncoder().encode(process.env.JWT_SECRET!));
-    return NextResponse.next();
-  } catch (error) {
+export function middleware(req: NextRequest) {
+  const token = req.cookies.get("token");
+  if (!token && req.nextUrl.pathname.startsWith("/dashboard")) {
     return NextResponse.redirect(new URL("/login", req.url))
   }
 }
 
 // protect halaman tertentu
 export const config = {
-  matcher: ["/dashboard/:path*"],
+  matcher: ["/dashboard/:path*", "/users/:path*"],
 }
