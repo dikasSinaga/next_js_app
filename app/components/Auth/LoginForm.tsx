@@ -11,6 +11,7 @@ export default function LoginForm() {
 
   const handleLogin = async () => {
     setLoading(true);
+
     const res = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -49,9 +50,9 @@ export default function LoginForm() {
             label={'Email'}
             type='text'
             placeholder='you@mail.com'
-            onChange={(e)=>
+            onChange={(e) =>
 
-            setEmail(e.target.value)}
+              setEmail(e.target.value)}
           />
         </div>
 
