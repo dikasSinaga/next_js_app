@@ -43,6 +43,11 @@ app
 
   middleware.ts         = U
 
+  prisma
+    migrations
+    schema.prisma       = V
+
+
 =============================
 
 A0
@@ -1089,4 +1094,51 @@ export async function middleware(req: NextRequest) {
 export const config = {
   matcher: ["/dashboard/:path*", "/users/:path*", '/login', '/register'],
 }
+
 ====
+V
+
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  name String
+  email String @unique
+  password String
+  role Role @default(USER) // update baru
+  createdAt DateTime @default(now()) 
+}
+
+// tiap ada perubahan, run: (dengan --name ..... sesuai perubahan)
+// npx prisma migrate dev --name init
+
+// bila issue ==> P3006 / P1014
+// The underlying table for model `User` does not exist
+
+// npx prisma db push
+// tujuan agar schema.prisma sync ke PostgreSQL DB
+// npx prisma generate 
+// generate ulang client
+// kolom role berhasil di tambahkan
+
+// npx prisma migrate dev --name add_user_role
+// case nambahkan kolom role pada table User
+// tuk update schema di db
